@@ -1,0 +1,51 @@
+name: Build and release CYD Cyberwatch
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout merged main
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build ESP32-2432S028 firmware
+        run: pio run -e cyd_esp32_2432s028
+
+      - name: Stage firmware binary
+        run: |
+          mkdir -p release
+          cp .pio/build/cyd_esp32_2432s028/firmware.bin release/cyd-cyberwatch-esp32-2432s028.bin
+          sha256sum release/cyd-cyberwatch-esp32-2432s028.bin > release/SHA256SUMS.txt
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyd-cyberwatch-firmware
+          path: release/*
+
+      - name: Publish merged firmware release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: CYD Cyberwatch build ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          files: |
+            release/cyd-cyberwatch-esp32-2432s028.bin
+            release/SHA256SUMS.txt
+          fail_on_unmatched_files: true
