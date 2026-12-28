@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <TFT_eSPI.h>
 #include <Preferences.h>
+#include <time.h>
 
 TFT_eSPI tft = TFT_eSPI();
 Preferences prefs;
@@ -234,8 +235,6 @@ void setup() {
   tft.fillScreen(BLACK);
   uint16_t calData[5] = { 275, 3620, 264, 3532, 1 };
   tft.setTouch(calData);
-  WiFi.mode(WIFI_OFF);
-  btStop();
   drawHome();
   Serial.println("CYD Cyberwatch ready - offline-first dark UI");
 }
